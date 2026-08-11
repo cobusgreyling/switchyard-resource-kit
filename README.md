@@ -1,0 +1,292 @@
+<p align="center">
+  <img src="assets/header.jpg" alt="NVIDIA NeMo Switchyard — multi-model LLM routing" width="100%" />
+</p>
+
+<h1 align="center">Switchyard Resource Kit</h1>
+
+<p align="center">
+  <strong>The practical companion to <a href="https://github.com/NVIDIA-NeMo/Switchyard">NVIDIA NeMo Switchyard</a></strong><br/>
+  Route every agent step to the right model · cut cost · keep quality · ship today
+</p>
+
+<p align="center">
+  <a href="#quick-start"><img src="https://img.shields.io/badge/quick_start-2_min-76b900?style=flat-square" alt="Quick start" /></a>
+  <a href="#examples"><img src="https://img.shields.io/badge/examples-01–07-0a0f0c?style=flat-square" alt="Examples" /></a>
+  <a href="https://github.com/NVIDIA-NeMo/Switchyard"><img src="https://img.shields.io/badge/upstream-NVIDIA--NeMo%2FSwitchyard-76b900?style=flat-square" alt="Upstream" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-blue?style=flat-square" alt="License" /></a>
+</p>
+
+---
+
+## Why this repo exists
+
+[**Switchyard**](https://github.com/NVIDIA-NeMo/Switchyard) is NVIDIA’s open-source **Rust proxy + library for LLM traffic**. It sits between clients and model backends, **routes** each request, **translates** OpenAI ↔ Anthropic protocols, and exposes **typed routing algorithms**.
+
+The official repo is excellent for operators who already speak TOML + Rust. This kit is for everyone else:
+
+| You want… | This kit gives you… |
+|-----------|---------------------|
+| Instant intuition | Interactive **lab** + green tokenomics UI |
+| Working mental models | Educational routers that mirror real strategies |
+| Copy-paste production config | Ready `configs/*.toml` for the real server |
+| Coding-agent path | Claude Code / Codex / OpenClaw launcher recipes |
+| Cost proof | Scenario suite + savings table vs frontier-only |
+| Zero keys required | Full offline demos |
+
+> **Not a fork.** Upstream Switchyard remains the source of truth. This is a **resource kit** — examples, configs, cookbooks, and a lab that make Switchyard *useful on day one*.
+
+```text
+  Claude Code / Codex / your agent / curl
+              │  OpenAI or Anthropic API
+              ▼
+     ┌─────────────────────┐
+     │     SWITCHYARD      │  route · translate · metrics
+     │  classifier│stage│  │
+     │  escalate │random   │
+     └──────────┬──────────┘
+        ┌───────┼────────┐
+        ▼       ▼        ▼
+     strong   weak/    local
+     frontier lightning  vLLM/NIM
+```
+
+---
+
+## The problem Switchyard solves
+
+Agent workloads are **not one model**. A single task walks through very different cognitive loads:
+
+| Step | Reality | Bad default |
+|------|---------|-------------|
+| Plan / decompose | Needs deep reasoning | Mini model → quality cliff |
+| Tool calls / format / validate | High volume, lower novelty | Opus on every `grep` → cost spiral |
+| Verify / security / policy | Asymmetric risk | Cheap model → silent fails |
+| Recover from errors | Needs a smarter re-try | Same weak model loops forever |
+
+**One fixed model is wrong most of the time.** Switchyard makes routing a **library / proxy concern** instead of brittle `if step == plan` glue in every harness.
+
+NVIDIA’s own materials pair Switchyard with **Nemotron 3.5 Lightning** for high-volume execute steps and report multi-model setups holding frontier-level completion at roughly **~⅓ the cost** of frontier-only runs (vendor-reported — track claims in [`data/claims.json`](data/claims.json)).
+
+---
+
+## Quick start
+
+```bash
+cd demos/switchyard   # or clone this kit as its own repo root
+
+# Interactive lab (offline fixtures — no API key)
+./run.sh offline
+# → http://127.0.0.1:7871
+
+# Progressive examples + tests
+./run.sh examples
+./run.sh test
+```
+
+Or with Make:
+
+```bash
+make demo-offline   # lab
+make examples       # 01 → 07
+make test
+```
+
+### Real Switchyard (upstream) in 60 seconds
+
+```bash
+# CLI launcher (Claude Code / Codex / OpenClaw)
+curl -LsSf https://astral.sh/uv/install.sh | sh && source "$HOME/.local/bin/env"
+uv tool install --python 3.12 "nemo-switchyard[cli,server]"
+
+export OPENROUTER_API_KEY="your-key"
+switchyard launch claude --model switchyard
+
+# Standalone proxy
+cargo install --locked switchyard-server
+switchyard-server --config configs/routes.llm_classifier.toml --host 127.0.0.1 --port 4000
+curl http://127.0.0.1:4000/health
+```
+
+Point any OpenAI-compatible client at `http://127.0.0.1:4000` with `model: "switchyard"` (the route `id`).
+
+---
+
+## Examples
+
+| # | Script | What you learn |
+|---|--------|----------------|
+| **01** | [`examples/01_why_route.py`](examples/01_why_route.py) | Frontier-only vs plan/execute $ |
+| **02** | [`examples/02_stage_router.py`](examples/02_stage_router.py) | Tool/error signals pick the tier |
+| **03** | [`examples/03_llm_classifier.py`](examples/03_llm_classifier.py) | Content score + threshold tuning |
+| **04** | [`examples/04_escalation.py`](examples/04_escalation.py) | Weak-first, judge escalates |
+| **05** | [`examples/05_cost_tokenomics.py`](examples/05_cost_tokenomics.py) | Full strategy × scenario table |
+| **06** | [`examples/06_agent_workflow.py`](examples/06_agent_workflow.py) | Harness + fake tools + run report |
+| **07** | [`examples/07_proxy_client.py`](examples/07_proxy_client.py) | Live proxy client (graceful offline) |
+
+```bash
+python examples/01_why_route.py
+python examples/05_cost_tokenomics.py
+```
+
+### Sample output (tokenomics)
+
+```text
+| Scenario            | Strategy    | Routed $ | Frontier $ | Save % |
+|---------------------|-------------|---------:|-----------:|-------:|
+| refund-investigation| stage       |   0.012… |     0.04…  |   ~70% |
+| coding-pr           | stage       |   0.02…  |     0.08…  |   ~65% |
+| simple-qa           | classifier  |   0.00…  |     0.02…  |   ~80% |
+```
+
+*(Illustrative demo prices — replace with your provider rates in `examples/lib/metrics.py` or env vars.)*
+
+---
+
+## Routing strategies (map to upstream)
+
+| Strategy | Use when | Kit | Official TOML |
+|----------|----------|-----|---------------|
+| **Stage router** | Coding / tool agents; signals already in the transcript | `StageRouter` | [`configs/routes.stage_router.toml`](configs/routes.stage_router.toml) |
+| **LLM classifier** | Content should pick weak vs strong | `LlmClassifierRouter` | [`configs/routes.llm_classifier.toml`](configs/routes.llm_classifier.toml) |
+| **Escalation** | Always try cheap first; judge may re-run strong | `EscalationRouter` | [`configs/routes.escalation.toml`](configs/routes.escalation.toml) |
+| **Random** | A/B tests, baselines | `RandomRouter` | [`configs/routes.random.toml`](configs/routes.random.toml) |
+| **Plan/execute policy** | Simple harness tags (`plan` / `execute` / `verify`) | `SimpleSwitchyard` | combine with stage or tags |
+| **Lightning + frontier** | Always-on agents with Nemotron execute tier | — | [`configs/routes.lightning_frontier.toml`](configs/routes.lightning_frontier.toml) |
+
+Official docs: [Routing overview](https://github.com/NVIDIA-NeMo/Switchyard/blob/main/docs/routing_algorithms/overview.md) · [Core concepts](https://github.com/NVIDIA-NeMo/Switchyard/blob/main/docs/core_concepts.md)
+
+---
+
+## Three ways to run Switchyard
+
+### 1. Launcher — coding agents
+
+```bash
+switchyard launch claude --model switchyard
+switchyard launch codex --model switchyard
+switchyard launch openclaw --model switchyard
+
+# Custom deployment
+switchyard launch claude --model agent-route --config configs/routes.lightning_frontier.toml
+```
+
+The agent keeps its **native API**. Switchyard translates and routes underneath — perfect for pointing Claude Code at open models (vLLM, NIM, Ollama, OpenRouter).
+
+### 2. Server — OpenAI-compatible proxy
+
+```bash
+switchyard-server --config configs/routes.llm_classifier.toml --dry-run
+switchyard-server --config configs/routes.llm_classifier.toml --host 127.0.0.1 --port 4000
+
+curl http://localhost:4000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model":"switchyard","messages":[{"role":"user","content":"hello"}]}'
+```
+
+### 3. Library — embed in Rust
+
+```toml
+[dependencies]
+switchyard-libsy = { git = "https://github.com/NVIDIA-NeMo/Switchyard.git" }
+switchyard-protocol = { git = "https://github.com/NVIDIA-NeMo/Switchyard.git" }
+```
+
+`switchyard-libsy` **never owns HTTP** — it decides the target and hands model calls back to your host. See [Getting Started → Library path](https://github.com/NVIDIA-NeMo/Switchyard/blob/main/docs/getting_started.md#library-path).
+
+---
+
+## Repository map
+
+```text
+demos/switchyard/
+├── assets/header.jpg          # Green header banner
+├── app.py + static/           # Interactive lab
+├── configs/                   # Production-shaped TOML for switchyard-server
+├── examples/01–07 + lib/      # Progressive scripts + educational routers
+├── data/                      # Scenarios, pricing, claims
+├── docs/                      # Concepts, strategies, cookbooks
+├── guides/                    # Playbooks
+├── tests/                     # pytest (offline)
+├── Makefile · run.sh
+└── README.md                  # You are here
+```
+
+---
+
+## Architecture (mental model)
+
+```mermaid
+flowchart LR
+  clients["Clients<br/>OpenAI / Anthropic"]
+  sy["Switchyard<br/>route · translate · fallback"]
+  backends["Backends<br/>OpenRouter · NIM · vLLM · Ollama"]
+
+  clients --> sy --> backends
+```
+
+| Layer | Meaning |
+|-------|---------|
+| **LLM client** | How to reach a provider (`base_url`, wire format, `api_key_env`) |
+| **Target** | One upstream model ID on a client |
+| **Route** | Client-visible model name + algorithm that picks targets |
+
+Secrets stay in the environment — TOML only names the env var (`api_key_env`).
+
+---
+
+## Cookbooks
+
+| Cookbook | Link |
+|----------|------|
+| Coding agents through Switchyard | [docs/cookbooks/coding-agents.md](docs/cookbooks/coding-agents.md) |
+| Cut agent cost to ~⅓ | [docs/cookbooks/cost-cut.md](docs/cookbooks/cost-cut.md) |
+| Multi-provider + local models | [docs/cookbooks/multi-provider.md](docs/cookbooks/multi-provider.md) |
+| Concepts deep-dive | [docs/concepts.md](docs/concepts.md) |
+| Strategy chooser | [docs/routing-strategies.md](docs/routing-strategies.md) |
+| Sources & links | [docs/sources.md](docs/sources.md) |
+| Routing playbook | [guides/routing-playbook.md](guides/routing-playbook.md) |
+
+---
+
+## Design tips that actually move the needle
+
+1. **Start with stage or plan/execute tags** before ML classifiers — debuggable, cheap.
+2. **Log every step:** `model_id`, latency, tokens in/out, success, `$`. Optimize **$ / successful task**, not tokens alone.
+3. **Keep an escalate path** — failures ≥ N → strong tier. Silent weak loops are worse than overspend.
+4. **Pair Lightning (or mini) with a frontier** — plan up, execute down, verify by risk.
+5. **Privacy:** restricted data → local target (see policy router `restricted_data`).
+6. **Re-tune thresholds** after you fine-tune the execute model — the optimal split moves.
+
+---
+
+## Maturity note
+
+Upstream Switchyard is **pre-alpha / experimental** and evolving quickly. Treat production adoption as early-access: pin versions, run `switchyard-server --dry-run`, and keep a trusted fallback. This kit’s Python routers are **educational** — for live traffic use the official Rust server or `switchyard-libsy`.
+
+---
+
+## Ecosystem
+
+| Integration angle | Examples |
+|-------------------|----------|
+| Agent frameworks | Cognition, LangChain, Nous Research |
+| Gateways | Kong AI Gateway, LiteLLM, OpenRouter |
+| Models | OpenAI, Anthropic, NVIDIA NIM / Nemotron, vLLM, Ollama |
+| Companion model | [Nemotron 3.5 Lightning](https://github.com/NVIDIA-NeMo) for high-volume execute |
+
+---
+
+## Contributing / license
+
+- Examples & kit: **Apache-2.0** ([LICENSE](LICENSE))
+- Upstream Switchyard: [Apache-2.0 · NVIDIA Corporation](https://github.com/NVIDIA-NeMo/Switchyard/blob/main/LICENSE)
+- Issues against **this kit** → this repo; against **the proxy** → [NVIDIA-NeMo/Switchyard issues](https://github.com/NVIDIA-NeMo/Switchyard/issues)
+
+---
+
+<p align="center">
+  <strong>Point the agent at the switchyard. Let the right model take the track.</strong><br/>
+  <a href="https://github.com/NVIDIA-NeMo/Switchyard">Official Switchyard</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#examples">Examples</a>
+</p>

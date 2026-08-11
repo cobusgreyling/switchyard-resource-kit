@@ -1,0 +1,22 @@
+# Switchyard native TOML — weighted random (A/B, baselines, cost experiments)
+
+schema_version = 1
+
+[llm_clients.openrouter]
+format = "openai_chat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[targets.strong]
+id = "openai/gpt-4o"
+llm_client = "openrouter"
+
+[targets.weak]
+id = "openai/gpt-4o-mini"
+llm_client = "openrouter"
+
+[routes.ab]
+id = "ab-split"
+type = "random"
+targets = ["strong", "weak"]
+weights = [3, 7]

@@ -1,0 +1,29 @@
+{
+  "source": "NVIDIA / VentureBeat coverage of NeMo Switchyard + Nemotron 3.5 Lightning (2026)",
+  "claims": [
+    {
+      "id": "cost-third",
+      "text": "Switchyard multi-model routing can cut benchmark task cost to roughly one-third vs frontier-only (e.g. Opus-class alone).",
+      "status": "vendor_reported",
+      "use_in_marketing": "cite_as_nvidia"
+    },
+    {
+      "id": "mid-task-reshuffle",
+      "text": "The right model changes as an agent moves through a task — plan vs execute vs verify need different capability tiers.",
+      "status": "product_thesis",
+      "use_in_marketing": "ok"
+    },
+    {
+      "id": "protocol-bridge",
+      "text": "Switchyard translates OpenAI Chat, Anthropic Messages, and OpenAI Responses so agents keep their native API while backends vary.",
+      "status": "documented",
+      "use_in_marketing": "ok"
+    },
+    {
+      "id": "partners",
+      "text": "Agent frameworks (Cognition, LangChain, Nous) and gateways (Kong, LiteLLM, OpenRouter) integrate Switchyard-style routing.",
+      "status": "ecosystem",
+      "use_in_marketing": "ok"
+    }
+  ]
+}

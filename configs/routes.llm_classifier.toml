@@ -1,0 +1,30 @@
+# Switchyard native TOML — LLM classifier (weak vs strong by content)
+# Docs: https://github.com/NVIDIA-NeMo/Switchyard/blob/main/docs/routing_algorithms/llm_classifier_routing.md
+#
+#   export OPENROUTER_API_KEY=...
+#   switchyard-server --config configs/routes.llm_classifier.toml --dry-run
+#   switchyard-server --config configs/routes.llm_classifier.toml --host 127.0.0.1 --port 4000
+
+schema_version = 1
+
+[llm_clients.openrouter]
+format = "openai_chat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[targets.weak]
+id = "openai/gpt-4o-mini"
+llm_client = "openrouter"
+
+[targets.strong]
+id = "openai/gpt-4o"
+llm_client = "openrouter"
+
+[routes.smart]
+id = "switchyard"
+type = "llm_classifier"
+mode = "capability"
+classifier_target = "weak"
+strong_target = "strong"
+weak_target = "weak"
+base_threshold = 0.5

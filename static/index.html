@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Switchyard Lab — Multi-Model LLM Routing</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <img class="banner" src="/static/header.jpg" alt="Switchyard — multi-model LLM routing" />
+    <div class="hero-copy">
+      <p class="eyebrow">NVIDIA NeMo · Resource Kit</p>
+      <h1>Switchyard Lab</h1>
+      <p class="tagline">Route each agent step to the right model — cut cost without killing quality.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <h2>Simulate a run</h2>
+      <label>Scenario
+        <select id="scenario"></select>
+      </label>
+      <label>Strategy
+        <select id="strategy">
+          <option value="stage">Stage router</option>
+          <option value="policy">Plan/execute policy</option>
+          <option value="classifier">LLM classifier</option>
+          <option value="escalation">Escalation</option>
+          <option value="random">Random 30/70</option>
+        </select>
+      </label>
+      <div class="btn-row">
+        <button id="run" class="primary">Route steps</button>
+        <button id="compare" class="ghost">Compare all strategies</button>
+      </div>
+      <p class="hint" id="meta-hint">Loading…</p>
+    </section>
+
+    <section class="panel metrics" id="metrics">
+      <h2>Tokenomics</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="label">Routed</span><span class="value" id="m-routed">—</span></div>
+        <div class="stat"><span class="label">Frontier-only</span><span class="value" id="m-frontier">—</span></div>
+        <div class="stat accent"><span class="label">Saved</span><span class="value" id="m-save">—</span></div>
+        <div class="stat"><span class="label">Tier mix</span><span class="value mono" id="m-tiers">—</span></div>
+      </div>
+      <div id="compare-table" class="compare-table hidden"></div>
+    </section>
+
+    <section class="panel steps full">
+      <h2>Step routing</h2>
+      <div id="steps" class="steps-list">
+        <p class="muted">Pick a scenario and hit <strong>Route steps</strong>.</p>
+      </div>
+    </section>
+
+    <section class="panel chat">
+      <h2>Classifier playground</h2>
+      <p class="muted">Type a prompt — offline mode scores complexity and shows which tier would win.</p>
+      <textarea id="chat-input" rows="3" placeholder="e.g. Design a multi-region active-active billing cutover…"></textarea>
+      <button id="chat-btn" class="primary">Classify &amp; reply</button>
+      <pre id="chat-out" class="chat-out"></pre>
+    </section>
+
+    <section class="panel links full">
+      <h2>Next steps</h2>
+      <ul>
+        <li><a href="https://github.com/NVIDIA-NeMo/Switchyard" target="_blank" rel="noopener">Official NVIDIA-NeMo/Switchyard</a></li>
+        <li>Drop-in TOML configs in <code>configs/</code></li>
+        <li>Progressive scripts: <code>examples/01–07</code></li>
+        <li><code>switchyard launch claude --model switchyard</code></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Educational resource kit · not affiliated as an official NVIDIA product page ·
+    Apache-2.0 examples · upstream Switchyard is Apache-2.0
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+{
+  "scenarios": [
+    {
+      "id": "refund-investigation",
+      "title": "Refund investigation agent",
+      "description": "Multi-step customer refund with tools, policy check, and escalation.",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "plan",
+          "content": "Decompose refund investigation for order #88421",
+          "signals": [],
+          "tokens_in": 1200,
+          "tokens_out": 400,
+          "risk": "normal"
+        },
+        {
+          "id": "s2",
+          "type": "execute",
+          "content": "Fetch billing charges via API",
+          "signals": ["tool_result"],
+          "tokens_in": 800,
+          "tokens_out": 150,
+          "risk": "normal"
+        },
+        {
+          "id": "s3",
+          "type": "execute",
+          "content": "Draft refund payload JSON",
+          "signals": ["tool_result"],
+          "tokens_in": 900,
+          "tokens_out": 220,
+          "risk": "normal",
+          "failures": 0
+        },
+        {
+          "id": "s4",
+          "type": "verify",
+          "content": "Confirm refund against policy table",
+          "signals": ["policy_check"],
+          "tokens_in": 1500,
+          "tokens_out": 300,
+          "risk": "high"
+        },
+        {
+          "id": "s5",
+          "type": "execute",
+          "content": "Notify CS channel",
+          "signals": ["tool_result"],
+          "tokens_in": 400,
+          "tokens_out": 80,
+          "risk": "normal"
+        }
+      ]
+    },
+    {
+      "id": "coding-pr",
+      "title": "Coding agent PR fix",
+      "description": "Claude Code / Codex style session: explore, edit, test, fix.",
+      "steps": [
+        {
+          "id": "c1",
+          "type": "plan",
+          "content": "Locate flaky auth middleware test failure",
+          "signals": [],
+          "tokens_in": 2000,
+          "tokens_out": 500,
+          "risk": "normal"
+        },
+        {
+          "id": "c2",
+          "type": "execute",
+          "content": "grep + read files",
+          "signals": ["tool_result"],
+          "tokens_in": 3000,
+          "tokens_out": 200,
+          "risk": "normal"
+        },
+        {
+          "id": "c3",
+          "type": "execute",
+          "content": "Apply patch to middleware",
+          "signals": ["tool_result", "file_edit"],
+          "tokens_in": 2500,
+          "tokens_out": 400,
+          "risk": "normal"
+        },
+        {
+          "id": "c4",
+          "type": "execute",
+          "content": "Run tests — 1 failure remaining",
+          "signals": ["tool_result", "error", "test_fail"],
+          "tokens_in": 1800,
+          "tokens_out": 120,
+          "risk": "normal",
+          "failures": 1
+        },
+        {
+          "id": "c5",
+          "type": "escalate",
+          "content": "Diagnose subtle race in async fixture",
+          "signals": ["error", "retry"],
+          "tokens_in": 3500,
+          "tokens_out": 800,
+          "risk": "high",
+          "failures": 2
+        },
+        {
+          "id": "c6",
+          "type": "execute",
+          "content": "Apply race fix + re-run green",
+          "signals": ["tool_result", "test_pass"],
+          "tokens_in": 2000,
+          "tokens_out": 300,
+          "risk": "normal"
+        }
+      ]
+    },
+    {
+      "id": "research-brief",
+      "title": "Research brief writer",
+      "description": "Plan hard, execute volume summaries, verify citations.",
+      "steps": [
+        {
+          "id": "r1",
+          "type": "plan",
+          "content": "Outline competitive landscape brief",
+          "signals": [],
+          "tokens_in": 900,
+          "tokens_out": 600,
+          "risk": "normal"
+        },
+        {
+          "id": "r2",
+          "type": "execute",
+          "content": "Summarize source A",
+          "signals": ["tool_result"],
+          "tokens_in": 4000,
+          "tokens_out": 500,
+          "risk": "normal"
+        },
+        {
+          "id": "r3",
+          "type": "execute",
+          "content": "Summarize source B",
+          "signals": ["tool_result"],
+          "tokens_in": 3800,
+          "tokens_out": 480,
+          "risk": "normal"
+        },
+        {
+          "id": "r4",
+          "type": "execute",
+          "content": "Summarize source C",
+          "signals": ["tool_result"],
+          "tokens_in": 4200,
+          "tokens_out": 520,
+          "risk": "normal"
+        },
+        {
+          "id": "r5",
+          "type": "verify",
+          "content": "Cross-check claims and citations",
+          "signals": ["policy_check"],
+          "tokens_in": 2500,
+          "tokens_out": 700,
+          "risk": "high"
+        }
+      ]
+    },
+    {
+      "id": "simple-qa",
+      "title": "Simple FAQ answers",
+      "description": "Mostly weak-tier; classifier should keep cost low.",
+      "steps": [
+        {
+          "id": "q1",
+          "type": "execute",
+          "content": "What is your return window?",
+          "signals": [],
+          "tokens_in": 200,
+          "tokens_out": 80,
+          "risk": "normal",
+          "complexity": "low"
+        },
+        {
+          "id": "q2",
+          "type": "execute",
+          "content": "How do I reset my password?",
+          "signals": [],
+          "tokens_in": 180,
+          "tokens_out": 90,
+          "risk": "normal",
+          "complexity": "low"
+        },
+        {
+          "id": "q3",
+          "type": "execute",
+          "content": "Design a multi-region active-active billing cutover plan",
+          "signals": [],
+          "tokens_in": 500,
+          "tokens_out": 1200,
+          "risk": "high",
+          "complexity": "high"
+        }
+      ]
+    }
+  ]
+}

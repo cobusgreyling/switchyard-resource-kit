@@ -1,0 +1,63 @@
+# Practical multi-model agent setup:
+#   strong    = frontier open/closed model
+#   lightning = fast execute model (Nemotron / mini / specialist)
+#   local     = self-hosted OpenAI-compatible (vLLM / NIM / Ollama)
+#
+# Replace model IDs with ones available on your account / cluster.
+# Pair with: switchyard launch claude --model agent-route --config this-file
+
+schema_version = 1
+
+[llm_clients.openrouter]
+format = "openai_chat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+# Optional: local OpenAI-compatible server (no api_key_env required)
+[llm_clients.local_vllm]
+format = "openai_chat"
+base_url = "http://127.0.0.1:8000/v1"
+
+# Optional: NVIDIA NIM / integrate API
+# [llm_clients.nvidia]
+# format = "openai_chat"
+# base_url = "https://integrate.api.nvidia.com/v1"
+# api_key_env = "NVIDIA_API_KEY"
+
+[targets.strong]
+id = "openai/gpt-4o"
+llm_client = "openrouter"
+
+[targets.lightning]
+id = "nvidia/llama-3.1-nemotron-70b-instruct"
+llm_client = "openrouter"
+
+[targets.local]
+id = "my-local-model"
+llm_client = "local_vllm"
+
+# Stage-style routing is ideal for coding / tool agents (cost-first default)
+[routes.agent]
+id = "agent-route"
+type = "stage_router"
+capable_target = "strong"
+efficient_target = "lightning"
+picker = "efficient_first"
+confidence_threshold = 0.5
+recent_turn_window = 3
+
+# Direct passthroughs if you want to pin a model from the client
+[routes.lightning_only]
+id = "lightning"
+type = "passthrough"
+target = "lightning"
+
+[routes.frontier_only]
+id = "frontier"
+type = "passthrough"
+target = "strong"
+
+[routes.airgap]
+id = "airgap"
+type = "passthrough"
+target = "local"

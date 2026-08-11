@@ -1,0 +1,30 @@
+{
+  "unit": "USD per 1M tokens",
+  "models": {
+    "strong": {
+      "label": "Frontier / strong tier",
+      "examples": ["gpt-4o", "claude-opus", "nemotron-ultra"],
+      "input": 3.0,
+      "output": 15.0
+    },
+    "weak": {
+      "label": "Efficient / weak tier",
+      "examples": ["gpt-4o-mini", "claude-haiku"],
+      "input": 0.15,
+      "output": 0.6
+    },
+    "lightning": {
+      "label": "Nemotron 3.5 Lightning",
+      "examples": ["nemotron-3.5-lightning"],
+      "input": 0.2,
+      "output": 0.6
+    },
+    "local": {
+      "label": "Local OpenAI-compatible",
+      "examples": ["vllm", "ollama", "nim-local"],
+      "input": 0.0,
+      "output": 0.0
+    }
+  },
+  "notes": "Illustrative defaults for demos. Replace with your provider rates."
+}
