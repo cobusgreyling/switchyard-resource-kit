@@ -22,18 +22,18 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "examples"))
+sys.path.insert(0, str(ROOT))
 
-from lib.metrics import summarize_run  # noqa: E402
-from lib.models import Step, StepType  # noqa: E402
-from lib.router import (  # noqa: E402
+from switchyard_ops.metrics import summarize_run  # noqa: E402
+from switchyard_ops.models import Step, StepType  # noqa: E402
+from switchyard_ops.routers import (  # noqa: E402
     EscalationRouter,
     LlmClassifierRouter,
     RandomRouter,
     SimpleSwitchyard,
     StageRouter,
 )
-from lib.scenarios import load_scenarios, scenario_steps  # noqa: E402
+from switchyard_ops.loaders import load_scenarios, scenario_steps  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 

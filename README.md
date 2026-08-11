@@ -22,18 +22,31 @@
 
 [**Switchyard**](https://github.com/NVIDIA-NeMo/Switchyard) is NVIDIA’s open-source **Rust proxy + library for LLM traffic**. It sits between clients and model backends, **routes** each request, **translates** OpenAI ↔ Anthropic protocols, and exposes **typed routing algorithms**.
 
-The official repo is excellent for operators who already speak TOML + Rust. This kit is for everyone else:
+This repo is **not a fork**. It is two layers:
 
-| You want… | This kit gives you… |
-|-----------|---------------------|
-| Instant intuition | Interactive **lab** + green tokenomics UI |
-| Working mental models | Educational routers that mirror real strategies |
-| Copy-paste production config | Ready `configs/*.toml` for the real server |
-| Coding-agent path | Claude Code / Codex / OpenClaw launcher recipes |
-| Cost proof | Scenario suite + savings table vs frontier-only |
-| Zero keys required | Full offline demos |
+| Layer | What | Status |
+|-------|------|--------|
+| **switchyard-ops** | CLI that sits **on top**: simulate strategies on traces → report `$` → **emit `routes.toml`** for official `switchyard-server` | Product v0 |
+| **Resource kit** | Lab UI, examples 01–07, cookbooks, sample configs | On-ramp |
 
-> **Not a fork.** Upstream Switchyard remains the source of truth. This is a **resource kit** — examples, configs, cookbooks, and a lab that make Switchyard *useful on day one*.
+| You want… | You get… |
+|-----------|----------|
+| “Is multi-model worth it on *my* steps?” | `switchyard-ops report` |
+| Deployable Switchyard config | `switchyard-ops emit-toml` |
+| Instant intuition | Interactive **lab** + tokenomics UI |
+| Mental models | Educational routers mirroring real strategies |
+| Coding-agent path | Claude Code / Codex / OpenClaw recipes |
+| Zero keys | Full offline demos |
+
+```text
+your agent traces
+      │
+      ▼
+ switchyard-ops   simulate · report · emit-toml
+      │
+      ▼
+ routes.toml  ──►  NVIDIA switchyard-server  ──►  models
+```
 
 ```text
   Claude Code / Codex / your agent / curl
@@ -72,9 +85,17 @@ NVIDIA’s own materials pair Switchyard with **Nemotron 3.5 Lightning** for hig
 ## Quick start
 
 ```bash
-cd demos/switchyard   # or clone this kit as its own repo root
+git clone https://github.com/cobusgreyling/switchyard-resource-kit.git
+cd switchyard-resource-kit
 
-# Interactive lab (offline fixtures — no API key)
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt   # installs switchyard-ops CLI
+
+# Product layer — simulate · report · emit-toml (no API key)
+switchyard-ops report --scenario coding-pr
+switchyard-ops emit-toml --strategy stage -o routes.toml
+
+# Interactive lab
 ./run.sh offline
 # → http://127.0.0.1:7871
 
@@ -86,6 +107,8 @@ cd demos/switchyard   # or clone this kit as its own repo root
 Or with Make:
 
 ```bash
+make install
+make ops            # CLI report + emit-toml smoke
 make demo-offline   # lab
 make examples       # 01 → 07
 make test
@@ -108,6 +131,61 @@ curl http://127.0.0.1:4000/health
 ```
 
 Point any OpenAI-compatible client at `http://127.0.0.1:4000` with `model: "switchyard"` (the route `id`).
+
+---
+
+## switchyard-ops CLI
+
+```bash
+# List strategies & bundled scenarios
+switchyard-ops strategies
+switchyard-ops scenarios
+
+# Compare strategies on a bundled scenario (Markdown report)
+switchyard-ops report --scenario coding-pr
+
+# Single strategy + step table
+switchyard-ops simulate --scenario refund-investigation --strategy stage
+
+# Your own trace (see data/trace.schema.json)
+switchyard-ops report --trace path/to/trace.json -o out/report.md
+
+# Emit production-shaped TOML for official Switchyard
+switchyard-ops emit-toml --strategy stage --route-id agent-route -o routes.toml
+export OPENROUTER_API_KEY=...
+switchyard-server --config routes.toml --dry-run
+```
+
+| Command | Purpose |
+|---------|---------|
+| `simulate` | Replay steps under one strategy |
+| `report` | Comparison table + **recommendation** (default) |
+| `emit-toml` | Write `routes.toml` for `switchyard-server` |
+| `strategies` / `scenarios` | Discovery |
+
+Trace shape (minimal):
+
+```json
+{
+  "id": "my-run",
+  "steps": [
+    {"type": "plan", "content": "…", "tokens_in": 1000, "tokens_out": 400},
+    {"type": "execute", "content": "…", "signals": ["tool_result"], "tokens_in": 800, "tokens_out": 100}
+  ]
+}
+```
+
+Python API:
+
+```python
+from switchyard_ops import make_router, Step, StepType
+from switchyard_ops.simulate import simulate_scenario, compare_strategies
+from switchyard_ops.emit_toml import emit_toml, EmitOptions
+
+out = simulate_scenario("coding-pr", strategy="stage")
+print(out["report"]["savings_pct"])
+print(emit_toml(EmitOptions(strategy="stage", route_id="agent-route"))[:200])
+```
 
 ---
 
@@ -198,17 +276,20 @@ switchyard-protocol = { git = "https://github.com/NVIDIA-NeMo/Switchyard.git" }
 ## Repository map
 
 ```text
-demos/switchyard/
+switchyard-resource-kit/
+├── switchyard_ops/            # Product layer (CLI + library)
+│   ├── cli.py                 # simulate · report · emit-toml
+│   ├── simulate.py · report.py · emit_toml.py
+│   └── routers.py             # Offline strategy stand-ins
+├── pyproject.toml             # pip install -e .  →  switchyard-ops
 ├── assets/header.jpg          # Green header banner
 ├── app.py + static/           # Interactive lab
-├── configs/                   # Production-shaped TOML for switchyard-server
-├── examples/01–07 + lib/      # Progressive scripts + educational routers
-├── data/                      # Scenarios, pricing, claims
-├── docs/                      # Concepts, strategies, cookbooks
-├── guides/                    # Playbooks
-├── tests/                     # pytest (offline)
-├── Makefile · run.sh
-└── README.md                  # You are here
+├── configs/                   # Hand-tuned TOML samples
+├── examples/01–07             # Progressive scripts
+├── data/                      # Scenarios, pricing, trace.schema.json
+├── docs/ · guides/
+├── tests/
+└── README.md
 ```
 
 ---

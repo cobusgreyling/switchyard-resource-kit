@@ -26,8 +26,15 @@ case "$cmd" in
   test)
     exec .venv/bin/pytest -q tests/
     ;;
+  ops)
+    shift || true
+    exec .venv/bin/switchyard-ops "$@"
+    ;;
   *)
-    echo "Usage: $0 {demo|offline|examples|test}"
+    echo "Usage: $0 {demo|offline|examples|test|ops}"
+    echo "  ops args are passed to switchyard-ops, e.g.:"
+    echo "    $0 ops report --scenario coding-pr"
+    echo "    $0 ops emit-toml --strategy stage -o routes.toml"
     exit 1
     ;;
 esac

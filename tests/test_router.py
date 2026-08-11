@@ -5,18 +5,19 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
-from lib.metrics import estimate_cost, summarize_run
-from lib.models import Step, StepType
-from lib.router import (
+from switchyard_ops.metrics import estimate_cost, summarize_run
+from switchyard_ops.models import Step, StepType
+from switchyard_ops.routers import (
     EscalationRouter,
     LlmClassifierRouter,
     RandomRouter,
     SimpleSwitchyard,
     StageRouter,
 )
-from lib.scenarios import load_scenarios, scenario_steps
+from switchyard_ops.loaders import load_scenarios, scenario_steps
 
 
 def test_policy_routes_plan_to_strong():

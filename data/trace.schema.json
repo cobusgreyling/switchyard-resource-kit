@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cobusgreyling/switchyard-resource-kit/data/trace.schema.json",
+  "title": "switchyard-ops agent trace",
+  "description": "Minimal step trace for simulate / report. Map your harness logs into this shape.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["steps"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    {
+      "type": "array",
+      "items": { "$ref": "#/$defs/step" }
+    }
+  ],
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["type", "content"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["plan", "execute", "verify", "escalate"]
+        },
+        "content": { "type": "string" },
+        "signals": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "e.g. tool_result, error, test_fail, policy_check"
+        },
+        "risk": { "type": "string", "enum": ["normal", "high"] },
+        "failures": { "type": "integer", "minimum": 0 },
+        "complexity": { "type": "string", "enum": ["low", "medium", "high"] },
+        "tokens_in": { "type": "integer", "minimum": 0 },
+        "tokens_out": { "type": "integer", "minimum": 0 },
+        "restricted_data": { "type": "boolean" },
+        "success": { "type": "boolean" }
+      }
+    }
+  }
+}

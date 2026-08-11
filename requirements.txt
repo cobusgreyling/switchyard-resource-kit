@@ -1,3 +1,5 @@
+# Lab + CLI (editable install also via: pip install -e ".[lab,dev]")
+-e .
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 httpx>=0.27.0
